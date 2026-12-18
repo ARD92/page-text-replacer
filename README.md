@@ -22,7 +22,7 @@ Find and replace text or HTML on any web page. Rules are saved and applied autom
 | Run on URLs | Empty = all sites. `example.com` = URL contains text. `*://*.example.com/*` = wildcard. `/^https:\/\/app\./` = regex. Multiple patterns allowed (comma or new line). |
 | Replace in | **Display only** (recommended for masking names): changes what is shown — text, tab title, dropdown options, input and search-box values, link URLs on hover, tooltips and placeholders — while typing, searching, form submits and link clicks keep using the real values. **Change page HTML**: really rewrites link URLs and attributes (links go to the new address); the replacement may contain tags. |
 | CSS selector | HTML mode only, optional. Limits changes to matching elements; empty means the whole page. |
-| Two-way | Display mode, non-regex rules. Text you type or paste as the replacement (e.g. `acme-ess`) is converted to the original (`spgi-ess`) in the field's real value, so search boxes and chatbots receive the original while the screen keeps showing the replacement. |
+| Two-way | Display mode, non-regex rules. Text you type or paste as the replacement (e.g. `acme-ess`) is converted to the original (`test-ess`) in the field's real value, so search boxes and chatbots receive the original while the screen keeps showing the replacement. |
 | Regex | Enables regular expressions; use `$1`, `$2`, `$&` in the replacement. |
 | Match case / Whole word | Standard find options. |
 
