@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page Text Replacer</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { width: 360px; padding: 14px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .site { font-size: 12px; margin-bottom: 12px; word-break: break-all; }
+    .section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 14px 0 6px; }
+    .rule-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+    .rule-item:last-child { border-bottom: none; }
+    .rule-text { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
+    footer { display: flex; gap: 8px; margin-top: 14px; }
+    footer button { flex: 1; }
+    .stats { font-size: 12px; color: var(--ok); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Page Text Replacer</h1>
+    <label class="switch" title="Enable or disable all rules">
+      <input type="checkbox" id="globalEnabled"><span></span>
+    </label>
+  </header>
+  <div class="site muted" id="site"></div>
+  <div class="stats" id="stats"></div>
+  <button id="pauseSite" style="width:100%;margin-top:8px">Pause on this site</button>
+
+  <div class="section-title">Quick add rule</div>
+  <div class="card">
+    <div class="field">
+      <label for="qFind">Find</label>
+      <input type="text" id="qFind" placeholder="Text to find">
+    </div>
+    <div class="field">
+      <label for="qReplace">Replace with</label>
+      <input type="text" id="qReplace" placeholder="Replacement (leave empty to remove)">
+    </div>
+    <div class="field">
+      <label for="qScope">Apply on</label>
+      <select id="qScope">
+        <option value="site">This site only</option>
+        <option value="page">This exact page only</option>
+        <option value="all">All sites</option>
+      </select>
+    </div>
+    <div class="checks field">
+      <label title="Rewrites real link URLs and markup. Leave off to only change what is shown."><input type="checkbox" id="qHtml"> Change real HTML</label>
+      <label><input type="checkbox" id="qRegex"> Regex</label>
+      <label><input type="checkbox" id="qCase"> Match case</label>
+      <label><input type="checkbox" id="qWord"> Whole word</label>
+      <label title="Typing the replacement sends the original to the page"><input type="checkbox" id="qTwoWay"> Two-way</label>
+    </div>
+    <button class="primary" id="qAdd" style="width:100%">Save rule and apply</button>
+    <div id="qError" style="color:var(--danger);font-size:12px;margin-top:6px"></div>
+  </div>
+
+  <div class="section-title">Rules active on this page</div>
+  <div id="rules"></div>
+
+  <footer>
+    <button id="reload">Reload page</button>
+    <button id="manage">Manage all rules</button>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

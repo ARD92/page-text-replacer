@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page Text Replacer — Rules</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { padding: 24px; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .layout { display: grid; grid-template-columns: 1fr 420px; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    tr.selected td { background: rgba(37, 99, 235, 0.08); }
+    tr { cursor: pointer; }
+    .cell-text { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+    .editor h2 { margin-bottom: 12px; }
+    .help { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .preview { white-space: pre-wrap; word-break: break-word; min-height: 40px; padding: 8px; border: 1px dashed var(--border); border-radius: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .empty-state { padding: 30px; text-align: center; color: var(--muted); }
+    #selectorField { display: none; }
+    .warn { font-size: 11px; color: #b45309; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Page Text Replacer</h1>
+      <div class="muted">Saved rules run automatically every time a matching page loads.</div>
+    </div>
+    <div class="row">
+      <label class="row" style="margin:0;color:var(--text);gap:8px">
+        <span>All rules enabled</span>
+        <span class="switch"><input type="checkbox" id="globalEnabled"><span></span></span>
+      </label>
+      <button id="exportBtn">Export</button>
+      <button id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="primary" id="newBtn">New rule</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="card" style="padding:0;overflow:auto">
+      <table>
+        <thead>
+          <tr><th style="width:50px">On</th><th>Name</th><th>Find</th><th>Replace</th><th>Sites</th><th>Type</th></tr>
+        </thead>
+        <tbody id="ruleRows"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState">No rules yet. Select <b>New rule</b> to create one.</div>
+    </div>
+
+    <div class="card editor">
+      <h2 id="editorTitle">New rule</h2>
+      <div class="field">
+        <label for="fName">Name (optional)</label>
+        <input type="text" id="fName" placeholder="e.g. Rename product on intranet">
+      </div>
+      <div class="field">
+        <label for="fUrl">Run on URLs</label>
+        <textarea id="fUrl" rows="2" placeholder="Leave empty for all sites"></textarea>
+        <div class="help">
+          One pattern per line or comma-separated.
+          <code>example.com</code> = URL contains text ·
+          <code>*://*.example.com/*</code> = wildcard ·
+          <code>/^https:\/\/app\./</code> = regex
+        </div>
+      </div>
+      <div class="field">
+        <label for="fMode">Replace in</label>
+        <select id="fMode">
+          <option value="text">Display only — mask on screen, page keeps real data (recommended)</option>
+          <option value="html">Change page HTML — really edits links and attributes</option>
+        </select>
+      </div>
+      <div class="field" id="displayOptions">
+        <div class="checks">
+          <label><input type="checkbox" id="fMaskFields" checked> Mask input fields and search boxes</label>
+          <label><input type="checkbox" id="fMaskAttrs" checked> Mask link URLs, tooltips and placeholders</label>
+          <label><input type="checkbox" id="fTwoWay"> Two-way: when I type the replacement, the page receives the original</label>
+        </div>
+        <div class="help">Two-way example: typing <code>acme-ess</code> in a search box or chat sends <code>spgi-ess</code> to the app, while the screen keeps showing <code>acme-ess</code>. Not available for Regex rules.</div>
+        <div class="help">Display only changes what you see. Typing, searching, form submits and link clicks still use the real values, so the page works normally.</div>
+      </div>
+      <div class="field" id="selectorField">
+        <label for="fSelector">Limit to part of the page (optional CSS selector)</label>
+        <input type="text" id="fSelector" placeholder="Leave empty for the whole page">
+        <div class="warn">This mode changes the real page: link URLs (href) are rewritten, so links go to the new address. To only hide or rename something on screen, use Display only.</div>
+      </div>
+      <div class="field">
+        <label for="fFind">Find</label>
+        <textarea id="fFind" rows="3" placeholder="Text, HTML or regular expression"></textarea>
+      </div>
+      <div class="field">
+        <label for="fReplace">Replace with</label>
+        <textarea id="fReplace" rows="3" placeholder="Leave empty to remove the match"></textarea>
+        <div class="help">With Regex on, use <code>$1</code>, <code>$2</code> for capture groups and <code>$&amp;</code> for the whole match.</div>
+      </div>
+      <div class="checks field">
+        <label><input type="checkbox" id="fRegex"> Regex</label>
+        <label><input type="checkbox" id="fCase"> Match case</label>
+        <label><input type="checkbox" id="fWord"> Whole word</label>
+        <label><input type="checkbox" id="fEnabled" checked> Enabled</label>
+      </div>
+
+      <div class="field">
+        <label for="fSample">Test it: sample input</label>
+        <textarea id="fSample" rows="2" placeholder="Paste sample text or HTML to preview the result"></textarea>
+      </div>
+      <div class="field">
+        <label>Preview <span id="matchCount" class="muted"></span></label>
+        <div class="preview" id="previewOut"></div>
+      </div>
+      <div id="formError" style="color:var(--danger);font-size:12px"></div>
+
+      <div class="actions">
+        <button class="primary" id="saveBtn">Save rule</button>
+        <button id="dupBtn">Duplicate</button>
+        <button class="danger" id="deleteBtn">Delete</button>
+      </div>
+      <div class="help" style="margin-top:10px">Changes apply to open matching tabs right away. To undo a replacement already made on a page, reload that page.</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="common.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
